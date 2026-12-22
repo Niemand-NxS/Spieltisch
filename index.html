@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Spieltisch: 17 Brettspiele</title>
-<meta name="claude:search" content="Sammlung mit 17 Brettspielen, darunter Schach, Dame, Mühle und Mensch ärgere dich nicht. Spielbar an einem Gerät, gegen Bots oder online per Raumcode.">
+<title>Spieltisch: 20 Brettspiele</title>
+<meta name="claude:search" content="Sammlung mit 20 Brettspielen, darunter Schach, Dame, Mühle und Mensch ärgere dich nicht. Spielbar an einem Gerät, gegen Bots oder online per Raumcode.">
 <style>
 :root{color-scheme:light;--bg:#c99a66;--ink:#2e1a0c;--card:#f6e6cc;--line:#9c6f45;--acc:#6b3d1e;--on:#fff;--a:#d9a066;--b:#f2d9ac;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#2b1a0f;--ink:#f3e3cb;--card:#46291a;--line:#7a5135;--acc:#e0ac6c;--on:#2b1a0f;--a:#a8703f;--b:#d8b985}}
@@ -62,6 +62,9 @@ button.go{border-bottom-color:#0006}
 button.hx{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);transition:none}
 .nr{position:absolute;left:2px;top:1px;font-size:2.4cqw;opacity:.8}
 .stack{display:flex;flex-wrap:wrap;justify-content:center;width:80%;gap:1px}.stack i{width:45%;aspect-ratio:1;border-radius:50%;border:1px solid #fff;box-sizing:border-box}
+.c.bg{flex-direction:column;justify-content:flex-start;padding:3px 0;background-image:linear-gradient(to bottom right,transparent 49.5%,var(--tri,transparent) 50%),linear-gradient(to bottom left,transparent 49.5%,var(--tri,transparent) 50%);background-size:50% 70%;background-position:0 0,100% 0;background-repeat:no-repeat}
+.c.bg.dn{justify-content:flex-end;background-image:linear-gradient(to top right,transparent 49.5%,var(--tri,transparent) 50%),linear-gradient(to top left,transparent 49.5%,var(--tri,transparent) 50%);background-position:0 100%,100% 100%}
+.col{display:flex;flex-direction:column;align-items:center;width:100%}.col i{width:84%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px #fff8}.col b,.bg small{font-size:3cqw;color:#111;background:#fffc;border-radius:4px;padding:0 2px}
 </style></head><body><main id="app"></main>
 <script>
 "use strict";
@@ -112,8 +115,8 @@ const chess={name:"Schach",w:8,h:8,depth:3,init:()=>base(64,{b:"rnbqkbnr|ppppppp
  info:s=>s.w===null&&inCheck(s.b,s.p)?"Schach!":""};
 
 /* Dame */
-function dameFrom(s,f){const c=s.b[f],p=c.o,x=f%8,y=f>>3,cap=[],mv=[];
- for(const[dx,dy]of DG){const fw=dy===(p?1:-1);let e=-1;for(let k=1;;k++){const j=at(x+dx*k,y+dy*k,8);if(j<0)break;const q=s.b[j];
+function dameFrom(s,f){const z=s.sz||8,c=s.b[f],p=c.o,x=f%z,y=f/z|0,cap=[],mv=[];
+ for(const[dx,dy]of DG){const fw=dy===(p?1:-1);let e=-1;for(let k=1;;k++){const j=at(x+dx*k,y+dy*k,z);if(j<0)break;const q=s.b[j];
    if(q){if(q.o===p||e>=0)break;e=j}else if(e>=0)cap.push({f,t:j,x:e});else if(c.k||(k===1&&fw))mv.push({f,t:j});
    if(!c.k&&(!fw||k===2||(k===1&&!q)))break}}
  return{cap,mv}}
@@ -121,7 +124,7 @@ const dame={name:"Dame",w:8,h:8,depth:5,init(){const s=base(64,{chain:-1,q:0});f
  moves(s){if(s.chain>=0)return dameFrom(s,s.chain).cap;let c=[],m=[];s.b.forEach((v,i)=>{if(v&&v.o===s.p){const r=dameFrom(s,i);c.push(...r.cap);m.push(...r.mv)}});return c.length?c:m},
  apply(s,m){const c=s.b[m.f];s.b[m.t]=c;s.b[m.f]=null;s.q=m.x!=null||!c.k?0:s.q+1;
   if(m.x!=null){s.b[m.x]=null;if(dameFrom(s,m.t).cap.length){s.chain=m.t;return}}
-  s.chain=-1;if((m.t>>3)===(s.p?7:0))c.k=1;s.p^=1;if(!this.moves(s).length)s.w=s.p^1;else if(s.q>=50)s.w=-1},
+  s.chain=-1;if((m.t/(s.sz||8)|0)===(s.p?(s.sz||8)-1:0))c.k=1;s.p^=1;if(!this.moves(s).length)s.w=s.p^1;else if(s.q>=50)s.w=-1},
  score:(s,p)=>s.b.reduce((v,c,i)=>c?v+(c.o===p?1:-1)*(c.k?30:10+(c.o?i>>3:7-(i>>3))*.3):v,0),
  cell:(s,i)=>{const c=s.b[i];return{c:chk(i),h:c?disc(c.o?"#222":"#eee",c.k?`<span style="color:${c.o?"#fff":"#000"}">D</span>`:""):""}}};
 
@@ -273,7 +276,57 @@ const snakes={name:"Schlangen und Leitern",w:10,h:10,dice:1,
   return{c:"ln",st:(i+(i/10|0))%2?"background:#00000012":"",h:`<small class="nr">${n}</small>${here.length?`<span class="stack">${here.join("")}</span>`:""}`}},
  lines:()=>`<svg viewBox="0 0 10 10" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">${Object.entries(JUMP).map(([a,b])=>{const A=sq(+a),B=sq(b),up=b>+a;return`<line x1="${A%10+.5}" y1="${(A/10|0)+.5}" x2="${B%10+.5}" y2="${(B/10|0)+.5}" stroke="${up?"#7a4a1f":"#2f8a3e"}" stroke-width="${up?.3:.22}" stroke-linecap="round" opacity=".6"${up?' stroke-dasharray=".08 .12" style="stroke-linecap:butt"':""}/>`}).join("")}</svg>`};
 
-const GAMES=[chess,dame,ludo,muehle,halma,reversi,line("Vier gewinnt",7,6,4,true,5,"bl"),line("Fünf gewinnt",11,11,5,false,2,"ln"),line("Tic-Tac-Toe",3,3,3,false,9,"ln"),kalaha,kaese,durch,wolf,ataxx,tafl,hex,snakes];
+/* Große Dame 10x10 */
+const chk10=i=>(i%10+(i/10|0))%2;
+const dame10={...dame,name:"Große Dame",long:1,w:10,h:10,depth:4,init(){const s=base(100,{chain:-1,q:0,sz:10});for(let i=0;i<100;i++)if(chk10(i)&&(i<40||i>59))s.b[i]={o:i<40?1:0};return s},
+ score:(s,p)=>s.b.reduce((v,c,i)=>c?v+(c.o===p?1:-1)*(c.k?35:10+(c.o?i/10|0:9-(i/10|0))*.3):v,0),
+ cell:(s,i)=>({c:chk10(i)?"dk":"",h:dame.cell(s,i).h})};
+
+/* Go 13x13: 0 Schwarz, 1 Weiß */
+const nb4=i=>D4.map(([x,y])=>at(i%13+x,(i/13|0)+y,13)).filter(j=>j>=0);
+function group(b,i){const g=[i],seen=new Set(g),lib=new Set;for(const c of g)for(const j of nb4(c)){if(b[j]===null)lib.add(j);else if(b[j]===b[i]&&!seen.has(j)){seen.add(j);g.push(j)}}return{g,lib:lib.size}}
+function goTry(s,t){if(s.b[t]!==null)return null;const b=s.b.slice(),p=s.p;b[t]=p;let took=0;for(const j of nb4(t))if(b[j]===(p^1)){const r=group(b,j);if(!r.lib){r.g.forEach(k=>b[k]=null);took+=r.g.length}}
+ const me_=group(b,t);return !me_.lib||b.join()===s.ko?null:{b,took,lib:me_.lib}}
+function area(b){const sc=[0,6.5],seen=new Set;b.forEach((v,i)=>{if(v!==null)return sc[v]++;if(seen.has(i))return;const g=[i],col=new Set;seen.add(i);for(const c of g)for(const j of nb4(c)){if(b[j]!==null)col.add(b[j]);else if(!seen.has(j)){seen.add(j);g.push(j)}}if(col.size===1)sc[[...col][0]]+=g.length});return sc}
+const go={name:"Go",long:1,nodots:1,w:13,h:13,names:["Schwarz","Weiß"],init:()=>base(169,{cap:[0,0],passes:0,ko:""}),
+ moves:s=>range(169).filter(i=>goTry(s,i)).map(t=>({t})),
+ apply(s,m){const r=goTry(s,m.t);s.ko=s.b.join();s.b=r.b;s.cap[s.p]+=r.took;s.passes=0;s.p^=1},
+ pass(s){s.ko="";s.last=null;s.n=(s.n||0)+1;s.p^=1;if(++s.passes>=2){const[a,b]=area(s.b);s.w=a>b?0:1}},
+ bot(s){let best=null,bv=1;for(let t=0;t<169;t++){const n=nb4(t);if(n.every(j=>s.b[j]===s.p))continue;const r=goTry(s,t);if(!r)continue;
+   let v=r.took*20+Math.min(r.lib,4)+Math.random()*2-(r.lib<2&&!r.took?30:0);
+   for(const j of n)if(s.b[j]!==null){const g=group(s.b,j);if(s.b[j]===s.p&&g.lib===1&&r.lib>1)v+=15*g.g.length;if(s.b[j]!==s.p&&g.lib===2)v+=6;if(s.b[j]!==s.p)v+=2}
+   const edge=Math.min(t%13,12-t%13,t/13|0,12-(t/13|0));v+=edge===2||edge===3?3:edge===0?-3:0;
+   const near=range(169).filter(j=>s.b[j]!==null&&Math.abs(j%13-t%13)+Math.abs((j/13|0)-(t/13|0))<3);if(near.length&&near.every(j=>s.b[j]===s.p)&&!r.took)v-=5;
+   if(v>bv){bv=v;best={t}}}
+  const sc=area(s.b);return s.passes&&sc[s.p]>sc[s.p^1]?null:best},
+ cell(s,i){const x=i%13,y=i/13|0,l="#5b3a22",v=x===0?"50% 100%":x===12?"0 50%":"0 100%";
+  const h=`linear-gradient(${l},${l}) ${x===0?"100%":"0"} 50%/${x===0||x===12?"50%":"100%"} 1px no-repeat`,w=`linear-gradient(${l},${l}) 50% ${y===0?"100%":"0"}/1px ${y===0||y===12?"50%":"100%"} no-repeat`;
+  return{c:"",st:`background:${h},${w}`,h:s.b[i]===null?"":disc(s.b[i]?"#f4f0e8":"#1c1c1c")}},
+ info:s=>{const a=area(s.b);return s.w!==null?`Punkte Schwarz ${a[0]}, Weiß ${a[1]}`:`Gefangen: Schwarz ${s.cap[0]}, Weiß ${s.cap[1]}${s.passes?". Gegner hat gepasst.":""}`}};
+
+/* Backgammon: Punkte 0-23, Rot zieht aufwärts */
+const BG=[12,13,14,15,16,17,"b1",18,19,20,21,22,23,"o0",11,10,9,8,7,6,"b0",5,4,3,2,1,0,"o1"];
+const bgCell=k=>BG.indexOf(k);
+const gammon={name:"Backgammon",long:1,w:14,h:2,ratio:"14/11",init(){const b=Array(24).fill(0);for(const[i,n]of[[0,2],[11,5],[16,3],[18,5]]){b[i]=n;b[23-i]=-n}return{b,bar:[0,0],off:[0,0],left:[],p:0,w:null,msg:""}},
+ moves(s){const p=s.p,sg=p?-1:1,pt=r=>p?23-r:r,mine_=r=>s.b[pt(r)]*sg,out=[];const home_=!s.bar[p]&&range(18).every(r=>mine_(r)<=0);
+  for(const d of[...new Set(s.left)].sort()){const from=s.bar[p]?[-1]:range(24).filter(r=>mine_(r)>0);
+   for(const r of from){const to=r+d,f=r<0?bgCell("b"+p):bgCell(pt(r));
+    if(to<24){if(s.b[pt(to)]*sg>=-1)out.push({f,t:bgCell(pt(to)),d,r,to})}else if(home_&&(to===24||range(r).every(q=>q<18||mine_(q)<=0)))out.push({f,t:bgCell("o"+p),d,r,to:24})}}
+  return out},
+ roll(s){const a=1+Math.random()*6|0,b=1+Math.random()*6|0;s.left=a===b?[a,a,a,a]:[a,b];s.msg=`${["Rot","Schwarz"][s.p]} würfelt ${a} und ${b}`;if(!this.moves(s).length){s.msg+=", kein Zug möglich";s.left=[];s.p^=1}},
+ apply(s,m){const p=s.p,sg=p?-1:1,pt=r=>p?23-r:r;if(m.r<0)s.bar[p]--;else s.b[pt(m.r)]-=sg;
+  if(m.to>=24)s.off[p]++;else{const i=pt(m.to);if(s.b[i]===-sg){s.b[i]=0;s.bar[p^1]++}s.b[i]+=sg}
+  s.left.splice(s.left.indexOf(m.d),1);if(s.off[p]===15){s.w=p;return}if(!s.left.length||!this.moves(s).length){s.left=[];s.p^=1}},
+ best(s){const p=s.p,sg=p?-1:1;return this.moves(s).map(m=>{const n=cp(s);this.apply(n,m);const blots=n.b.filter(v=>v*sg===1).length,made=n.b.filter(v=>v*sg>1).length;
+   return{m,v:n.off[p]*30+n.bar[p^1]*25-blots*8+made*6+(m.to-m.r)*.5-(m.r<6&&m.to<24?-2:0)+Math.random()}}).sort((a,b)=>b.v-a.v)[0].m},
+ cell(s,i){const k=BG[i],top=i<14;let n,who_,tri="";
+  if(typeof k==="number"){n=Math.abs(s.b[k]);who_=s.b[k]>0?0:1;tri=`background:linear-gradient(${k%2?"#8a4b28":"#c9925a"},${k%2?"#8a4b28":"#c9925a"});clip-path:none`}
+  else{who_=+k[1];n=k[0]==="b"?s.bar[who_]:s.off[who_]}
+  const d=range(Math.min(n,5)).map(()=>`<i style="background:${COL[who_]}"></i>`).join("");
+  return{c:"bg "+(top?"up":"dn"),st:typeof k==="number"?`--tri:${k%2?"#8a4b28":"#c9925a"}`:"background:#5b3a2240",h:`${k[0]==="o"?'<small>Ziel</small>':""}${n?`<span class="col">${d}${n>5?`<b>${n}</b>`:""}</span>`:""}`}},
+ info:s=>s.left.length?`Übrige Würfel: ${s.left.join(", ")}`:""};
+
+const GAMES=[chess,dame,ludo,muehle,halma,reversi,line("Vier gewinnt",7,6,4,true,5,"bl"),line("Fünf gewinnt",11,11,5,false,2,"ln"),line("Tic-Tac-Toe",3,3,3,false,9,"ln"),kalaha,kaese,durch,wolf,ataxx,tafl,hex,snakes,gammon,go,dame10];
 
 /* Bot */
 function search(g,s,depth,a,b){if(s.w!==null)return s.w<0?0:s.w===s.p?1e7+depth:-1e7-depth;if(!depth)return g.score(s,s.p);
@@ -303,16 +356,19 @@ const RULES={
 "Hnefatafl":["Die Verteidigung bringt den König (K) in eine Ecke, der Angriff fängt ihn.","Alle Figuren ziehen gerade und beliebig weit, ohne zu springen. Nur der König darf auf Thron und Ecken.","Ein Stein wird geschlagen, wenn er zwischen zwei Gegnern (oder Gegner und leerem Thron bzw. Ecke) eingeklemmt wird.","Der König muss dafür an allen vier Seiten eingeschlossen sein."],
 "Hex":["Verbinde deine zwei gegenüberliegenden Ränder mit einer Kette.","Rot verbindet oben mit unten, Schwarz links mit rechts.","Setzt abwechselnd auf ein freies Sechseck. Unentschieden gibt es nicht."],
 "Schlangen und Leitern":["Erreiche als Erster Feld 100.","Würfle. Deine Figur zieht automatisch. Bei einer 6 bist du nochmal dran.","Leitern (gestrichelt) führen hinauf, Schlangen (grün) hinunter.","Die 100 musst du genau treffen."],
+"Backgammon":["Bringe alle 15 Steine ins Ziel. Rot zieht gegen den Uhrzeigersinn und Schwarz umgekehrt.","Würfle, tippe einen Stein an und dann ein markiertes Feld. Bei einem Pasch hast du vier Züge.","Ein einzelner gegnerischer Stein wird geschlagen und muss neu einsetzen. Zwei oder mehr sperren das Feld.","Erst wenn alle Steine im Heimfeld sind, darfst du ins Ziel ziehen.","Ohne Verdopplungswürfel. Du darfst die Reihenfolge der Würfel frei wählen."],
+"Go":["Umschließe mehr Gebiet als der Gegner.","Setze auf freie Schnittpunkte. Ketten ohne freien Nachbarpunkt werden gefangen.","Selbstmord und sofortiges Zurückschlagen (Ko) sind verboten.","Wenn beide nacheinander passen, werden Steine und Gebiet gezählt. Weiß erhält 6,5 Punkte.","Schlage tote Steine vor dem Passen, sie zählen sonst mit."],
+"Große Dame":["Wie Dame, aber auf 10 mal 10 Feldern mit je 20 Steinen.","Schlagen ist Pflicht. Geschlagen wird nur vorwärts, Damen in alle Schrägen."],
 "Durchbruch":["Bringe einen Stein bis zur letzten Reihe oder schlage alle gegnerischen.","Steine ziehen ein Feld geradeaus oder schräg nach vorn.","Geschlagen wird nur schräg."]};
 let helpOpen=false;
 const help=g=>`<details class="help"${helpOpen?" open":""}><summary>Anleitung</summary><ul>${RULES[g.name].map(t=>`<li>${t}</li>`).join("")}</ul></details>`;
 const bindHelp=()=>{const d=$.querySelector(".help");d.ontoggle=()=>helpOpen=d.open};
 const tracks=g=>g.cols||`repeat(${g.w},1fr)`;
-const DEMO={"Vier gewinnt":[[38,0],[37,1],[31,0],[39,1],[30,0],[24,1]],"Fünf gewinnt":[[60,0],[61,1],[49,0],[71,1],[38,0],[50,1]],"Tic-Tac-Toe":[[4,0],[0,1],[2,0],[6,1]]};
+const DEMO={"Go":[[42,0],[48,1],[120,0],[126,1],[45,0],[87,1],[84,0],[61,1],[72,0],[97,1]],"Vier gewinnt":[[38,0],[37,1],[31,0],[39,1],[30,0],[24,1]],"Fünf gewinnt":[[60,0],[61,1],[49,0],[71,1],[38,0],[50,1]],"Tic-Tac-Toe":[[4,0],[0,1],[2,0],[6,1]]};
 function preview(g){const st=g.init(4);for(const[i,v]of DEMO[g.name]||[])st.b[i]=v;return`<span class="pv" aria-hidden="true"><span class="mini" style="--r:${g.ratio||g.w+"/"+g.h};grid-template-columns:${tracks(g)};grid-template-rows:${g.cols||`repeat(${g.h},1fr)`}">${g.lines?g.lines():""}${range(g.w*g.h).map(i=>{const c=g.cell(st,i);return`<span class="c ${c.c}" style="${c.st||""}">${c.h}</span>`}).join("")}</span></span>`}
 function menu(){$.className="";prev=null;lastMsg="";clearTimeout(timer);if(unsub)unsub();unsub=null;G=null;
  $.innerHTML=`<header class="hero"><h1>Spieltisch</h1><p>${GAMES.length} Brettspiele für dich, deine Freunde oder gegen Bots.</p></header>
- <div class="tiles">${GAMES.map((g,i)=>`<button class="tile" data-g="${i}">${preview(g)}<b>${g.name}</b><small>${g.dice?"2 bis 4 Spieler":"2 Spieler"}</small></button>`).join("")}</div>
+ <div class="tiles">${GAMES.map((g,i)=>`<button class="tile" data-g="${i}">${preview(g)}<b>${g.name}</b><small>${g.dice?"2 bis 4 Spieler":"2 Spieler"}${g.long?", lange Partie":""}</small></button>`).join("")}</div>
  <section class="panel"><h2>Online beitreten</h2><div class="row"><input id="code" maxlength="5" placeholder="Raumcode" aria-label="Raumcode"><button class="go" id="join">Beitreten</button></div><p id="err" role="status"></p></section>`;
  $.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>setup(+b.dataset.g));el("join").onclick=join;window.scrollTo(0,0)}
 function setup(i){const g=GAMES[i];G=null;prev=null;helpOpen=false;
@@ -355,6 +411,7 @@ function endScreen(){if(S.w===null){endHidden=false;return}if(endHidden)return;
  const o=document.createElement("div");o.className="end";o.setAttribute("role","dialog");o.setAttribute("aria-label","Spiel beendet");
  o.innerHTML=`${bits}<div class="box"><p>Spiel beendet</p><h2>${title}</h2><p>${G.name}</p><div class="row">${mode!=="online"||me===0?`<button class="go" data-e="again">Nochmal spielen</button>`:"<p>Der Gastgeber kann neu starten.</p>"}<button data-e="look">Brett ansehen</button><button data-e="menu">Menü</button></div></div>`;
  $.append(o);o.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{const a=b.dataset.e;if(a==="menu")return menu();if(a==="again")return el("new").click();endHidden=true;o.remove()})}
+const canRoll=()=>G.dice?!S.d:!!G.roll&&!S.left.length;
 function play(m){doMove(m);if(G.dice)S.msg="";commit()}
 function draw(){clearTimeout(timer);if(!G)return;const ms=mine()?G.moves(S):[],src=new Set(ms.filter(m=>m.f!=null).map(m=>m.f)),tg=new Set(ms.filter(m=>m.f==null||(G.dice?true:m.f===sel)).map(m=>G.dice?m.f:m.t));
  let status=S.w===null?(waiting()?"Warte auf Mitspieler …":`${who(S.p)} ist am Zug${mode!=="local"?(S.p===me?" (du)":""):""}`):S.w<0?"Unentschieden":`${who(S.w)} gewinnt`;
@@ -362,15 +419,16 @@ function draw(){clearTimeout(timer);if(!G)return;const ms=mine()?G.moves(S):[],s
  $.className=S.w===null?"":"over";
  $.innerHTML=`<div class="bar"><button id="back">Menü</button><h2>${G.name}</h2></div>${mode==="online"?`<p>Raumcode: <strong>${code}</strong></p>`:""}
  <p role="status"><strong>${status}</strong> ${G.info?G.info(S):""} ${G.dice?S.msg:""} ${note}</p>
- <div id="bd" style="--r:${G.ratio||G.w+"/"+G.h};position:relative;grid-template-columns:${G.cols||`repeat(${G.w},1fr)`};grid-template-rows:${G.cols||`repeat(${G.h},1fr)`}">${G.lines?G.lines():""}${range(G.w*G.h).map(i=>{const c=G.cell(S,i);return`<button class="c ${c.c} ${i===sel?"sel":""} ${tg.has(i)?"tg":""} ${wc.has(i)?"win":""}" style="${c.st||""}" data-i="${i}" aria-label="Feld ${i+1}">${c.h}</button>`}).join("")}</div>
- <div class="actions">${die?`<span class="die ${fresh?"new":""}">${die}</span>`:""}${G.dice&&mine()&&!S.d?`<button class="go" id="roll">Würfeln</button>`:""}${mode!=="online"||me===0?`<button id="new">Neu starten</button>`:""}</div>${help(G)}`;
+ <div id="bd" style="--r:${G.ratio||G.w+"/"+G.h};position:relative;grid-template-columns:${G.cols||`repeat(${G.w},1fr)`};grid-template-rows:${G.cols||`repeat(${G.h},1fr)`}">${G.lines?G.lines():""}${range(G.w*G.h).map(i=>{const c=G.cell(S,i);return`<button class="c ${c.c} ${i===sel?"sel":""} ${tg.has(i)&&!G.nodots?"tg":""} ${wc.has(i)?"win":""}" style="${c.st||""}" data-i="${i}" aria-label="Feld ${i+1}">${c.h}</button>`}).join("")}</div>
+ <div class="actions">${die?`<span class="die ${fresh?"new":""}">${die}</span>`:""}${mine()&&canRoll()?`<button class="go" id="roll">Würfeln</button>`:""}${G.pass&&mine()?`<button id="pass">Passen</button>`:""}${mode!=="online"||me===0?`<button id="new">Neu starten</button>`:""}</div>${help(G)}`;
  bindHelp();
  el("back").onclick=menu;animate();endScreen();
  if(el("new"))el("new").onclick=()=>{S=G.init(S.cs?S.cs.length:2);note="";prev=null;commit()};
+ if(el("pass"))el("pass").onclick=()=>{G.pass(S);commit()};
  if(el("roll"))el("roll").onclick=()=>{G.roll(S);commit()};
  $.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!mine())return;
   const m=ms.find(m=>G.dice?m.f===i:m.t===i&&(m.f==null||m.f===sel));if(m)return play(m);
   if(src.has(i)){sel=i;draw()}});
- if(mode==="bot"&&S.w===null&&S.p!==me)timer=setTimeout(()=>{if(G.dice){if(!S.d)G.roll(S);else doMove(G.best(S));draw()}else play(botMove(G,S))},G.dice?900:700)}
+ if(mode==="bot"&&S.w===null&&S.p!==me)timer=setTimeout(()=>{if(canRoll()){G.roll(S);draw()}else if(G.best){doMove(G.best(S));draw()}else{const m=G.bot?G.bot(S):botMove(G,S);if(m)play(m);else{G.pass(S);commit()}}},G.roll?900:700)}
 menu();
 </script></body></html>
