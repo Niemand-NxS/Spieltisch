@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8">
+<html lang="de"><head>
+<script src="https://niemand-nxs.github.io/HUB/nxs-net.js"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spieltisch: 20 Brettspiele</title>
 <meta name="claude:search" content="Sammlung mit 20 Brettspielen, darunter Schach, Dame, Mühle und Mensch ärgere dich nicht. Spielbar an einem Gerät, gegen Bots oder online per Raumcode.">
@@ -431,4 +432,5 @@ function draw(){clearTimeout(timer);if(!G)return;const ms=mine()?G.moves(S):[],s
   if(src.has(i)){sel=i;draw()}});
  if(mode==="bot"&&S.w===null&&S.p!==me)timer=setTimeout(()=>{if(canRoll()){G.roll(S);draw()}else if(G.best){doMove(G.best(S));draw()}else{const m=G.bot?G.bot(S):botMove(G,S);if(m)play(m);else{G.pass(S);commit()}}},G.roll?900:700)}
 menu();
-</script></body></html>
+</script><script src="https://niemand-nxs.github.io/HUB/nxs-chat.js" defer></script>
+</body></html>
